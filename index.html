@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusCash – Student Money Transfer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+  --bg: #0b0e13;
+  --surface: #121722;
+  --card: #171c26;
+  --border: #232938;
+
+  --accent: #16c784;    
+  --accent2: #3b82f6;     
+  --accent3: #ef4444;     
+  --gold: #eab308;
+
+  --text: #e6eaf2;
+  --muted: #8b93a7;
+
+  --success: #16c784;
+  --error: #ef4444;
+  --warn: #eab308;
+
+  --radius: 12px;
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── AUTH SCREEN ─── */
+  #auth-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 20% 50%, #0d2a1f 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, #0d1a3a 0%, transparent 50%),
+                var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  #auth-screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(0,229,160,.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+
+  .auth-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 460px;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 80px rgba(0,229,160,.07);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 36px;
+    justify-content: center;
+  }
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: var(--accent);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .logo-text { font-size: 26px; font-weight: 800; letter-spacing: -1px; }
+  .logo-text span { color: var(--accent); }
+
+  .auth-tabs {
+    display: flex;
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 28px;
+    gap: 4px;
+  }
+  .auth-tab {
+    flex: 1;
+    padding: 10px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .auth-tab.active {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  }
+
+  .form-group { margin-bottom: 18px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--accent);
+  }
+
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: .02em;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+  .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--border);
+    color: var(--text);
+  }
+  .btn-danger { background: var(--error); color: #fff; }
+  .btn-sm {
+    width: auto;
+    padding: 8px 16px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 18px;
+    font-family: var(--mono);
+  }
+  .alert-error { background: rgba(255,92,122,.12); border: 1px solid rgba(255,92,122,.3); color: var(--error); }
+  .alert-success { background: rgba(0,229,160,.12); border: 1px solid rgba(0,229,160,.3); color: var(--success); }
+  .alert-info { background: rgba(79,138,255,.12); border: 1px solid rgba(79,138,255,.3); color: var(--accent2); }
+
+  /* ─── APP LAYOUT ─── */
+  #app-screen { display: none; min-height: 100vh; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,12,16,.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .topbar-logo { font-size: 20px; font-weight: 800; letter-spacing: -1px; }
+  .topbar-logo span { color: var(--accent); }
+
+  .topbar-right { display: flex; align-items: center; gap: 16px; }
+  .user-pill {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 16px 6px 6px;
+  }
+  .user-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #000;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800;
+  }
+  .user-name { font-size: 14px; font-weight: 600; }
+
+  .nav-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex; gap: 4px;
+    overflow-x: auto;
+  }
+  .nav-btn {
+    padding: 14px 20px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .nav-btn:hover { color: var(--text); }
+
+  .main-content { padding: 32px; max-width: 1100px; margin: 0 auto; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ─── CARDS & GRIDS ─── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: .04;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 10px; }
+  .stat-value { font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 6px; font-family: var(--mono); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-title { font-size: 17px; font-weight: 700; }
+
+  /* ─── SEND MONEY FORM ─── */
+  .transfer-layout { display: grid; grid-template-columns: 1fr 380px; gap: 24px; }
+  @media(max-width:800px){ .transfer-layout { grid-template-columns: 1fr; } }
+
+  .fee-preview {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 16px;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .fee-row { display: flex; justify-content: space-between; padding: 6px 0; }
+  .fee-row.total { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 14px; font-weight: 600; color: var(--accent); }
+  .fee-row.warn { color: var(--warn); }
+
+  /* ─── TABLES ─── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 11px; font-weight: 700;
+    color: var(--muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(37,42,56,.5);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    font-family: var(--mono);
+  }
+  .badge-success { background: rgba(0,229,160,.15); color: var(--success); }
+  .badge-error { background: rgba(255,92,122,.15); color: var(--error); }
+  .badge-warn { background: rgba(245,200,66,.15); color: var(--gold); }
+  .badge-info { background: rgba(79,138,255,.15); color: var(--accent2); }
+  .badge-pending { background: rgba(245,200,66,.15); color: var(--gold); }
+  .badge-accepted { background: rgba(0,229,160,.15); color: var(--success); }
+  .badge-declined { background: rgba(255,92,122,.15); color: var(--error); }
+
+  /* ─── RECEIPT ─── */
+  .receipt {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    position: sticky; top: 100px;
+  }
+  .receipt-title { font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 20px; letter-spacing: .06em; text-transform: uppercase; }
+  .receipt-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed var(--border); font-size: 14px; }
+  .receipt-item:last-child { border-bottom: none; }
+  .receipt-total { display: flex; justify-content: space-between; padding: 16px 0 0; font-size: 18px; font-weight: 800; color: var(--accent); }
+  .receipt-icon { font-size: 40px; text-align: center; margin-bottom: 16px; }
+  .receipt-status { text-align: center; font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+
+  /* ─── LOG ENTRIES ─── */
+  .log-entry {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(37,42,56,.5);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .log-entry:last-child { border-bottom: none; }
+  .log-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    margin-top: 3px; flex-shrink: 0;
+  }
+  .log-time { color: var(--muted); flex-shrink: 0; }
+  .log-text { color: var(--text); }
+
+  /* ─── EMPTY STATE ─── */
+  .empty { text-align: center; padding: 48px; color: var(--muted); }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+
+  /* ─── SECTION TITLE ─── */
+  .section-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  .section-sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+
+  /* ─── BALANCE HERO ─── */
+  .balance-hero {
+    background: linear-gradient(135deg, #0d2e20, #0d1e38);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .balance-hero::before {
+    content: '◈';
+    position: absolute; right: 36px; top: 50%; transform: translateY(-50%);
+    font-size: 120px; opacity: .06; color: var(--accent);
+  }
+  .balance-label { font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+  .balance-amount { font-size: 52px; font-weight: 800; letter-spacing: -2px; color: var(--accent); }
+  .balance-id { font-size: 13px; color: var(--muted); margin-top: 8px; font-family: var(--mono); }
+
+  /* ─── TRANSACTION ITEM ─── */
+  .tx-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(37,42,56,.5);
+  }
+  .tx-item:last-child { border-bottom: none; }
+  .tx-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .tx-icon.out { background: rgba(255,92,122,.12); }
+  .tx-icon.in { background: rgba(0,229,160,.12); }
+  .tx-details { flex: 1; }
+  .tx-name { font-weight: 700; font-size: 15px; }
+  .tx-meta { font-size: 12px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+  .tx-amount { font-weight: 800; font-size: 16px; }
+  .tx-amount.out { color: var(--error); }
+  .tx-amount.in { color: var(--success); }
+
+  /* ─── ADMIN ─── */
+  .admin-tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .admin-tab {
+    padding: 8px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .admin-tab.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  /* ─── REQUEST ─── */
+  .req-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+  .req-actions { display: flex; gap: 8px; }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  input::placeholder, select option { color: var(--muted); }
+  select option { background: var(--surface); }
+</style>
+</head>
+<body>
+
+<!-- ══════════ AUTH SCREEN ══════════ -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="logo">
+      <div class="logo-icon">💸</div>
+      <div class="logo-text">Campus<span>Cash</span></div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="showAuthTab('signin')">Sign In</button>
+      <button class="auth-tab" onclick="showAuthTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- SIGN IN -->
+    <div id="signin-form">
+      <div id="signin-alert"></div>
+      <div class="form-group">
+        <label>Email or Student ID</label>
+        <input type="text" id="signin-email" placeholder="alice@campus.com or STU001">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signin-pass" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary" onclick="doSignIn()">Sign In</button>
+    </div>
+
+    <!-- SIGN UP -->
+    <div id="signup-form" style="display:none">
+      <div id="signup-alert"></div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="su-name" placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="su-email" placeholder="you@campus.com">
+      </div>
+      <div class="form-group">
+        <label>Student ID</label>
+        <input type="text" id="su-sid" placeholder="e.g. STU004">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="su-pass" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary" onclick="doSignUp()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ APP SCREEN ══════════ -->
+<div id="app-screen">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-logo">Campus<span>Cash</span></div>
+    <div class="topbar-right">
+      <div class="user-pill">
+        <div class="user-avatar" id="top-avatar"></div>
+        <div class="user-name" id="top-username"></div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-bar" id="nav-bar"></div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <!-- STUDENT: Overview -->
+    <div class="page" id="page-overview">
+      <div class="balance-hero">
+        <div class="balance-label">Available Balance</div>
+        <div class="balance-amount" id="ov-balance"></div>
+        <div class="balance-id" id="ov-uid"></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card" style="color:var(--success)">
+          <div class="stat-label">Total Received</div>
+          <div class="stat-value" id="ov-received"></div>
+          <div class="stat-sub">All time</div>
+        </div>
+        <div class="stat-card" style="color:var(--error)">
+          <div class="stat-label">Total Sent</div>
+          <div class="stat-value" id="ov-sent"></div>
+          <div class="stat-sub">All time</div>
+        </div>
+        <div class="stat-card" style="color:var(--accent2)">
+          <div class="stat-label">Transactions</div>
+          <div class="stat-value" id="ov-count"></div>
+          <div class="stat-sub">Total</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Recent Activity</div></div>
+        <div id="ov-txlist"></div>
+      </div>
+    </div>
+
+    <!-- STUDENT: Send Money -->
+    <div class="page" id="page-send">
+      <div class="section-title">Send Money</div>
+      <div class="section-sub">Transfer funds to another student instantly.</div>
+      <div class="transfer-layout">
+        <div>
+          <div class="card">
+            <div id="send-alert"></div>
+            <div class="form-group">
+              <label>Recipient (Email or Student ID)</label>
+              <input type="text" id="send-to" placeholder="bob@campus.com or STU002" oninput="handleUserSearch()">
+              <div id="user-suggestions" class="card" style="margin-top:10px; display:none;"></div>
+            </div>
+            <div class="form-group">
+              <label>Amount ($)</label>
+              <input type="number" id="send-amount" placeholder="0.00" min="1" step="0.01" oninput="previewFee()">
+            </div>
+            <div class="fee-preview" id="fee-preview" style="display:none">
+              <div class="fee-row"><span>Amount to send</span><span id="fp-amount">—</span></div>
+              <div class="fee-row"><span>Service fee</span><span id="fp-fee">—</span></div>
+              <div class="fee-row total"><span>Total deduction</span><span id="fp-total">—</span></div>
+              <div class="fee-row warn" id="fp-warn" style="display:none"><span></span><span id="fp-warn-msg"></span></div>
+            </div>
+            <button class="btn btn-primary" style="margin-top:20px" onclick="doSend()">Send Money →</button>
+          </div>
+        </div>
+        <div>
+          <div class="receipt" id="send-receipt" style="display:none">
+            <div class="receipt-icon">✅</div>
+            <div class="receipt-status">Transfer Successful</div>
+            <div class="receipt-title">Receipt</div>
+            <div class="receipt-item"><span>Sent to</span><span id="rc-to"></span></div>
+            <div class="receipt-item"><span>Amount sent</span><span id="rc-amount"></span></div>
+            <div class="receipt-item"><span>Service fee</span><span id="rc-fee"></span></div>
+            <div class="receipt-total"><span>Total deducted</span><span id="rc-total"></span></div>
+            <div style="margin-top:16px; font-size:13px; color:var(--muted); font-family:var(--mono)">
+              New balance: <span id="rc-balance" style="color:var(--accent); font-weight:700"></span>
+            </div>
+          </div>
+          <div class="receipt" id="send-fee-guide">
+            <div class="receipt-title">Fee Structure</div>
+            <div class="fee-row" style="padding:10px 0; border-bottom:1px dashed var(--border)"><span>Up to $10</span><span style="color:var(--gold)">$0.50 flat</span></div>
+            <div class="fee-row" style="padding:10px 0; border-bottom:1px dashed var(--border)"><span>Up to $50</span><span style="color:var(--gold)">5%</span></div>
+            <div class="fee-row" style="padding:10px 0; border-bottom:1px dashed var(--border)"><span>Up to $200</span><span style="color:var(--gold)">4%</span></div>
+            <div class="fee-row" style="padding:10px 0"><span>Above $200</span><span style="color:var(--gold)">3% (max $15)</span></div>
+            <div style="margin-top:16px; font-size:12px; color:var(--muted); font-family:var(--mono)">Min transfer: $1.00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STUDENT: Receive -->
+    <div class="page" id="page-receive">
+      <div class="section-title">Incoming Transfers</div>
+      <div class="section-sub">All money received from other students.</div>
+      <div class="stats-grid">
+        <div class="stat-card" style="color:var(--success)">
+          <div class="stat-label">Total Balance</div>
+          <div class="stat-value" id="recv-balance"></div>
+        </div>
+        <div class="stat-card" style="color:var(--accent2)">
+          <div class="stat-label">Total Received (All Time)</div>
+          <div class="stat-value" id="recv-total"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Incoming Transactions</div></div>
+        <div id="recv-list"></div>
+      </div>
+    </div>
+
+    <!-- STUDENT: Requests -->
+    <div class="page" id="page-requests">
+      <div class="section-title">Money Requests</div>
+      <div class="section-sub">Request money from or respond to requests from other students.</div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header"><div class="card-title">Request Money From Someone</div></div>
+        <div id="req-alert"></div>
+        <div class="form-group">
+          <label>Request From (Email or Student ID)</label>
+          <input type="text" id="req-from" placeholder="bob@campus.com or STU002">
+        </div>
+        <div class="form-group">
+          <label>Amount ($)</label>
+          <input type="number" id="req-amount" placeholder="0.00" min="1" step="0.01">
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="doRequest()">Send Request</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Pending Requests</div></div>
+        <div id="req-list"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN: Dashboard -->
+    <div class="page" id="page-admin">
+      <div class="section-title">Admin Dashboard</div>
+      <div class="section-sub">Full system overview and controls.</div>
+      <div class="stats-grid">
+        <div class="stat-card" style="color:var(--gold)">
+          <div class="stat-label">Fees Collected</div>
+          <div class="stat-value" id="adm-fees"></div>
+        </div>
+        <div class="stat-card" style="color:var(--accent2)">
+          <div class="stat-label">Total Transactions</div>
+          <div class="stat-value" id="adm-txcount"></div>
+        </div>
+        <div class="stat-card" style="color:var(--success)">
+          <div class="stat-label">Total Users</div>
+          <div class="stat-value" id="adm-users"></div>
+        </div>
+        <div class="stat-card" style="color:var(--error)">
+          <div class="stat-label">Failed Transactions</div>
+          <div class="stat-value" id="adm-failed"></div>
+        </div>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="showAdminTab('tx')">All Transactions</button>
+        <button class="admin-tab" onclick="showAdminTab('users')">Users & Balances</button>
+        <button class="admin-tab" onclick="showAdminTab('logs')">System Logs</button>
+        <button class="admin-tab" onclick="showAdminTab('failed')">Failed Transactions</button>
+      </div>
+
+      <div id="adm-tab-tx">
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Sender</th><th>Receiver</th><th>Amount</th><th>Fee</th><th>Total Deducted</th><th>Status</th><th>Time</th></tr></thead>
+              <tbody id="adm-tx-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="adm-tab-users" style="display:none">
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Student ID</th><th>Role</th><th>Balance</th></tr></thead>
+              <tbody id="adm-users-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="adm-tab-logs" style="display:none">
+        <div class="card">
+          <div id="adm-logs-list"></div>
+        </div>
+      </div>
+
+      <div id="adm-tab-failed" style="display:none">
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Sender</th><th>Intended Receiver</th><th>Amount</th><th>Reason</th><th>Time</th></tr></thead>
+              <tbody id="adm-failed-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_USERS = [
+  { id:'ADMIN001', name:'Admin User',    email:'admin@campus.com', studentId:'ADMIN001', password:'admin123', role:'admin',   balance:0 },
+  { id:'STU001',   name:'Alice Johnson', email:'alice@campus.com', studentId:'STU001',   password:'alice123', role:'student', balance:250 },
+  { id:'STU002',   name:'Bob Smith',     email:'bob@campus.com',   studentId:'STU002',   password:'bob123',   role:'student', balance:80  },
+  { id:'STU003',   name:'Carol Davis',   email:'carol@campus.com', studentId:'STU003',   password:'carol123', role:'student', balance:150 },
+];
+
+function load(key, def=[]) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch{ return def; }
+}
+function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+if (!localStorage.getItem('cc_initialized')) {
+  save('cc_users', DEFAULT_USERS);
+  save('cc_transactions', []);
+  save('cc_logs', []);
+  save('cc_requests', []);
+  localStorage.setItem('cc_initialized', '1');
+}
+
+function getUsers()        { return load('cc_users', DEFAULT_USERS); }
+function getTxs()          { return load('cc_transactions', []); }
+function getLogs()         { return load('cc_logs', []); }
+function getRequests()     { return load('cc_requests', []); }
+
+function saveUsers(u)      { save('cc_users', u); }
+function saveTxs(t)        { save('cc_transactions', t); }
+function saveLogs(l)       { save('cc_logs', l); }
+function saveRequests(r)   { save('cc_requests', r); }
+
+function findUser(query) {
+  const q = query.trim().toLowerCase();
+  return getUsers().find(u => u.email.toLowerCase()===q || u.studentId.toLowerCase()===q);
+}
+
+function handleUserSearch() {
+  const input = document.getElementById('send-to');
+  const list  = document.getElementById('user-suggestions');
+  const query = input.value;
+
+  previewFee();
+
+  if (!query) {
+    list.style.display = 'none';
+    return;
+  }
+
+  const results = searchUsers(query);
+
+  if (!results.length) {
+    list.innerHTML = '<div style="padding:10px;color:var(--muted)">No users found</div>';
+    list.style.display = 'block';
+    return;
+  }
+
+  list.innerHTML = results.map(u => `
+    <div style="padding:10px; cursor:pointer; border-bottom:1px solid var(--border)"
+         onclick="selectUser('${u.email}')">
+      <strong>${u.name}</strong><br>
+      <small style="color:var(--muted)">${u.email} · ${u.studentId}</small>
+    </div>
+  `).join('');
+
+  list.style.display = 'block';
+}
+
+function selectUser(email) {
+  document.getElementById('send-to').value = email;
+  document.getElementById('user-suggestions').style.display = 'none';
+  previewFee();
+}
+
+function addLog(entry) {
+  const logs = getLogs();
+  logs.unshift({ ...entry, id: Date.now()+Math.random(), ts: timestamp() });
+  saveLogs(logs);
+}
+
+function calcFee(amount) {
+  if (amount <= 10)  return 0.50;
+  if (amount <= 50)  return +(amount * 0.05).toFixed(2);
+  if (amount <= 200) return +(amount * 0.04).toFixed(2);
+  return Math.min(+(amount * 0.03).toFixed(2), 15);
+}
+function fmt(n)  { return '$'+parseFloat(n).toFixed(2); }
+function timestamp() {
+  const d = new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+
+         pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+}
+function pad(n){ return String(n).padStart(2,'0'); }
+function initials(name){ return name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+
+function setAlert(id, msg, type='error') {
+  const el = document.getElementById(id);
+  if (!msg) { el.innerHTML=''; return; }
+  el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+}
+let currentUser = null;
+
+function showAuthTab(tab) {
+  document.getElementById('signin-form').style.display = tab==='signin'?'block':'none';
+  document.getElementById('signup-form').style.display = tab==='signup'?'block':'none';
+  document.querySelectorAll('.auth-tab').forEach((b,i)=>b.classList.toggle('active', (tab==='signin')===!i));
+}
+
+function doSignIn() {
+  const q  = document.getElementById('signin-email').value.trim();
+  const pw = document.getElementById('signin-pass').value;
+  if (!q||!pw) return setAlert('signin-alert','Please fill all fields.');
+  const user = findUser(q);
+  if (!user || user.password!==pw) {
+    addLog({ type:'LOGIN', user: q, status:'FAILED', msg:'Invalid credentials' });
+    return setAlert('signin-alert','Invalid email/ID or password.');
+  }
+  addLog({ type:'LOGIN', user: user.name, userId: user.studentId, status:'SUCCESS' });
+  currentUser = user;
+  loadApp();
+}
+function doSignUp() {
+  const name  = document.getElementById('su-name').value.trim();
+  const email = document.getElementById('su-email').value.trim().toLowerCase();
+  const sid   = document.getElementById('su-sid').value.trim().toUpperCase();
+  const pass  = document.getElementById('su-pass').value;
+
+  if (!name || !email || !sid || !pass)
+    return setAlert('signup-alert','Please fill all fields.');
+
+  const users = getUsers();
+
+  if (users.find(u => u.email === email || u.studentId === sid))
+    return setAlert('signup-alert','Email or Student ID already exists.');
+
+  const newUser = {
+    id: sid,
+    name,
+    email,
+    studentId: sid,
+    password: pass,
+    role: 'student',
+    balance: 100
+  };
+
+  users.push(newUser);
+  saveUsers(users);
+
+  addLog({
+    type: 'SIGNUP',
+    user: name,
+    userId: sid,
+    status: 'SUCCESS',
+    msg: 'New student account created'
+  });
+  setAlert(
+    'signup-alert',
+    `Account created! <a href="#" onclick="goToSignIn()">You can now sign in</a>`,
+    'success'
+  );
+  setTimeout(() => {
+    goToSignIn();
+  }, 2000);
+  document.getElementById('su-name').value = '';
+  document.getElementById('su-email').value = '';
+  document.getElementById('su-sid').value = '';
+  document.getElementById('su-pass').value = '';
+}
+function goToSignIn() {
+  showAuthTab('signin');
+  document.getElementById('signin-email').value =
+    document.getElementById('su-email').value;
+
+  setAlert('signin-alert', 'Account created! Please sign in.', 'success');
+}
+function doLogout() {
+  addLog({ type:'LOGOUT', user:currentUser.name, userId:currentUser.studentId, status:'SUCCESS' });
+  currentUser = null;
+  document.getElementById('auth-screen').style.display='flex';
+  document.getElementById('app-screen').style.display='none';
+  document.getElementById('signin-email').value='';
+  document.getElementById('signin-pass').value='';
+  setAlert('signin-alert','');
+}
+function loadApp() {
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app-screen').style.display='block';
+  currentUser = getUsers().find(u=>u.studentId===currentUser.studentId);
+
+  document.getElementById('top-username').textContent = currentUser.name.split(' ')[0];
+  document.getElementById('top-avatar').textContent   = initials(currentUser.name);
+
+  buildNav();
+  if (currentUser.role==='admin') showPage('admin');
+  else showPage('overview');
+}
+
+function buildNav() {
+  const nav = document.getElementById('nav-bar');
+  let btns = '';
+  if (currentUser.role==='student') {
+    btns = `
+      <button class="nav-btn" onclick="showPage('overview')">Overview</button>
+      <button class="nav-btn" onclick="showPage('send')">Send Money</button>
+      <button class="nav-btn" onclick="showPage('receive')">Receive</button>
+      <button class="nav-btn" onclick="showPage('requests')">Requests</button>
+    `;
+  } else {
+    btns = `<button class="nav-btn" onclick="showPage('admin')">Admin Dashboard</button>`;
+  }
+  nav.innerHTML = btns;
+}
+
+function showPage(name) {
+  // Refresh current user from storage
+  currentUser = getUsers().find(u=>u.studentId===currentUser.studentId);
+
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    b.classList.toggle('active', b.textContent.toLowerCase().includes(name) ||
+      (name==='overview'&&b.textContent.includes('Overview')) ||
+      (name==='send'&&b.textContent.includes('Send')) ||
+      (name==='receive'&&b.textContent.includes('Receive')) ||
+      (name==='requests'&&b.textContent.includes('Request')) ||
+      (name==='admin'&&b.textContent.includes('Admin'))
+    );
+  });
+  if (name==='overview')  renderOverview();
+  if (name==='send')      renderSend();
+  if (name==='receive')   renderReceive();
+  if (name==='requests')  renderRequests();
+  if (name==='admin')     renderAdmin();
+}
+
+// ═══════════════════════════════════════════════════════
+//  OVERVIEW PAGE
+// ═══════════════════════════════════════════════════════
+function renderOverview() {
+  const txs  = getTxs().filter(t=>t.status==='SUCCESS');
+  const sent = txs.filter(t=>t.senderId===currentUser.studentId).reduce((a,t)=>a+t.amount,0);
+  const recv = txs.filter(t=>t.receiverId===currentUser.studentId).reduce((a,t)=>a+t.amount,0);
+
+  document.getElementById('ov-balance').textContent  = fmt(currentUser.balance);
+  document.getElementById('ov-uid').textContent      = currentUser.studentId+' · '+currentUser.email;
+  document.getElementById('ov-received').textContent = fmt(recv);
+  document.getElementById('ov-sent').textContent     = fmt(sent);
+  document.getElementById('ov-count').textContent    = txs.filter(t=>t.senderId===currentUser.studentId||t.receiverId===currentUser.studentId).length;
+
+  const myTxs = getTxs()
+    .filter(t=>(t.senderId===currentUser.studentId||t.receiverId===currentUser.studentId) && t.status==='SUCCESS')
+    .slice(0,10);
+  const users = getUsers();
+  const list  = document.getElementById('ov-txlist');
+  if (!myTxs.length) { list.innerHTML='<div class="empty"><div class="empty-icon">📭</div>No transactions yet.</div>'; return; }
+  list.innerHTML = myTxs.map(t=>{
+    const out = t.senderId===currentUser.studentId;
+    const other = users.find(u=>u.studentId===(out?t.receiverId:t.senderId));
+    return `<div class="tx-item">
+      <div class="tx-icon ${out?'out':'in'}">${out?'↑':'↓'}</div>
+      <div class="tx-details">
+        <div class="tx-name">${out?'Sent to':'From'} ${other?.name||'Unknown'}</div>
+        <div class="tx-meta">${t.ts}</div>
+      </div>
+      <div class="tx-amount ${out?'out':'in'}">${out?'-':'+'} ${fmt(t.amount)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  SEND PAGE
+// ═══════════════════════════════════════════════════════
+function renderSend() {
+  document.getElementById('send-alert').innerHTML = '';
+  document.getElementById('send-receipt').style.display = 'none';
+  document.getElementById('send-fee-guide').style.display = 'block';
+  document.getElementById('send-to').value = '';
+  document.getElementById('send-amount').value = '';
+  document.getElementById('fee-preview').style.display = 'none';
+}
+
+function previewFee() {
+  const amount = parseFloat(document.getElementById('send-amount').value);
+  if (!amount || amount <= 0) { document.getElementById('fee-preview').style.display='none'; return; }
+  const fee   = calcFee(amount);
+  const total = amount + fee;
+  document.getElementById('fee-preview').style.display = 'block';
+  document.getElementById('fp-amount').textContent = fmt(amount);
+  document.getElementById('fp-fee').textContent    = fmt(fee);
+  document.getElementById('fp-total').textContent  = fmt(total);
+  const warn = document.getElementById('fp-warn');
+  const cu = getUsers().find(u=>u.studentId===currentUser.studentId);
+  if (cu.balance < total) {
+    warn.style.display='flex';
+    document.getElementById('fp-warn-msg').textContent = `Insufficient! Balance: ${fmt(cu.balance)}`;
+  } else { warn.style.display='none'; }
+}
+
+function doSend() {
+  setAlert('send-alert','');
+  const toQuery = document.getElementById('send-to').value.trim();
+  const amount  = parseFloat(document.getElementById('send-amount').value);
+
+  // Validations
+  if (!toQuery||!amount) return setAlert('send-alert','Please fill all fields.');
+  if (amount < 1) {
+    logFail('Minimum transfer amount is $1.00', toQuery, amount);
+    return setAlert('send-alert','Minimum transfer amount is $1.00');
+  }
+
+  const receiver = findUser(toQuery);
+  if (!receiver) {
+    logFail('Receiver not found', toQuery, amount);
+    return setAlert('send-alert','Receiver not found.');
+  }
+  if (receiver.studentId===currentUser.studentId) {
+    logFail('Self-transfer attempted', toQuery, amount);
+    return setAlert('send-alert','You cannot send money to yourself.');
+  }
+
+  const users = getUsers();
+  const sender = users.find(u=>u.studentId===currentUser.studentId);
+  const fee    = calcFee(amount);
+  const total  = amount + fee;
+
+  if (sender.balance < total) {
+    logFail(`Insufficient balance. Need ${fmt(total)}, have ${fmt(sender.balance)}`, toQuery, amount);
+    return setAlert('send-alert',`Insufficient balance. You need ${fmt(total)} but have ${fmt(sender.balance)}.`);
+  }
+
+  // Execute
+  sender.balance = +(sender.balance - total).toFixed(2);
+  const recv = users.find(u=>u.studentId===receiver.studentId);
+  recv.balance = +(recv.balance + amount).toFixed(2);
+  saveUsers(users);
+
+  const tx = { id:'TX'+Date.now(), senderId:sender.studentId, senderName:sender.name,
+    receiverId:receiver.studentId, receiverName:receiver.name,
+    amount, fee, total, status:'SUCCESS', ts:timestamp() };
+  const txs = getTxs(); txs.push(tx); saveTxs(txs);
+
+  addLog({ type:'TRANSFER', user:sender.name, userId:sender.studentId,
+    status:'SUCCESS', msg:`Sent ${fmt(amount)} to ${receiver.name}, fee ${fmt(fee)}` });
+  addLog({ type:'RECEIVED', user:receiver.name, userId:receiver.studentId,
+    status:'SUCCESS', msg:`Received ${fmt(amount)} from ${sender.name}` });
+
+  currentUser = getUsers().find(u=>u.studentId===currentUser.studentId);
+
+  // Show receipt
+  document.getElementById('send-receipt').style.display='block';
+  document.getElementById('send-fee-guide').style.display='none';
+  document.getElementById('rc-to').textContent      = receiver.name;
+  document.getElementById('rc-amount').textContent  = fmt(amount);
+  document.getElementById('rc-fee').textContent     = fmt(fee);
+  document.getElementById('rc-total').textContent   = fmt(total);
+  document.getElementById('rc-balance').textContent = fmt(sender.balance);
+  document.getElementById('fee-preview').style.display='none';
+  setAlert('send-alert', `✓ Successfully sent ${fmt(amount)} to ${receiver.name}`, 'success');
+}
+
+function logFail(reason, toQuery, amount) {
+  const txs = getTxs();
+  txs.push({ id:'TXF'+Date.now(), senderId:currentUser.studentId, senderName:currentUser.name,
+    receiverId:toQuery, receiverName:toQuery, amount, fee:0, total:amount,
+    status:'FAILED', reason, ts:timestamp() });
+  saveTxs(txs);
+  addLog({ type:'TRANSFER', user:currentUser.name, userId:currentUser.studentId,
+    status:'FAILED', msg:`Attempted to send ${fmt(amount)} to ${toQuery} - ${reason}` });
+}
+
+// ═══════════════════════════════════════════════════════
+//  RECEIVE PAGE
+// ═══════════════════════════════════════════════════════
+function renderReceive() {
+  const cu   = getUsers().find(u=>u.studentId===currentUser.studentId);
+  const txs  = getTxs().filter(t=>t.receiverId===currentUser.studentId&&t.status==='SUCCESS');
+  const total= txs.reduce((a,t)=>a+t.amount,0);
+
+  document.getElementById('recv-balance').textContent = fmt(cu.balance);
+  document.getElementById('recv-total').textContent   = fmt(total);
+
+  const list = document.getElementById('recv-list');
+  if (!txs.length) { list.innerHTML='<div class="empty"><div class="empty-icon">📬</div>No incoming transfers yet.</div>'; return; }
+  list.innerHTML = [...txs].reverse().map(t=>`
+    <div class="tx-item">
+      <div class="tx-icon in">↓</div>
+      <div class="tx-details">
+        <div class="tx-name">From: ${t.senderName}</div>
+        <div class="tx-meta">${t.ts}</div>
+      </div>
+      <div class="tx-amount in">+ ${fmt(t.amount)}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  REQUESTS PAGE (Bonus)
+// ═══════════════════════════════════════════════════════
+function renderRequests() {
+  setAlert('req-alert','');
+  const reqs = getRequests();
+  const users = getUsers();
+  const list  = document.getElementById('req-list');
+  const mine  = reqs.filter(r=>r.toUserId===currentUser.studentId&&r.status==='pending');
+  const sent  = reqs.filter(r=>r.fromUserId===currentUser.studentId);
+
+  const renderReq = (r, incoming) => {
+    const other = users.find(u=>u.studentId===(incoming?r.fromUserId:r.toUserId));
+    return `<div class="req-item">
+      <div>
+        <div style="font-weight:700;font-size:15px">${incoming?'From':'To'}: ${other?.name||r.fromUserId}</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px;font-family:var(--mono)">${fmt(r.amount)} · ${r.ts} · <span class="badge badge-${r.status}">${r.status}</span></div>
+      </div>
+      ${incoming&&r.status==='pending'?`<div class="req-actions">
+        <button class="btn btn-primary btn-sm" onclick="handleReq('${r.id}','accepted')">Accept</button>
+        <button class="btn btn-danger btn-sm" onclick="handleReq('${r.id}','declined')">Decline</button>
+      </div>`:''}
+    </div>`;
+  };
+
+  const all = [...mine.map(r=>renderReq(r,true)), ...sent.filter(r=>r.status!=='pending'||true).map(r=>renderReq(r,false))];
+  list.innerHTML = all.length ? all.join('') : '<div class="empty"><div class="empty-icon">💬</div>No requests yet.</div>';
+}
+
+function doRequest() {
+  setAlert('req-alert','');
+  const toQ   = document.getElementById('req-from').value.trim();
+  const amount= parseFloat(document.getElementById('req-amount').value);
+  if (!toQ||!amount) return setAlert('req-alert','Please fill all fields.');
+  if (amount<1)      return setAlert('req-alert','Minimum amount is $1.00');
+  const target = findUser(toQ);
+  if (!target) return setAlert('req-alert','User not found.');
+  if (target.studentId===currentUser.studentId) return setAlert('req-alert','Cannot request from yourself.');
+  const r = { id:'REQ'+Date.now(), fromUserId:currentUser.studentId, fromUserName:currentUser.name,
+    toUserId:target.studentId, toUserName:target.name, amount, status:'pending', ts:timestamp() };
+  const reqs = getRequests(); reqs.push(r); saveRequests(reqs);
+  setAlert('req-alert',`Request sent to ${target.name} for ${fmt(amount)}`,'success');
+  document.getElementById('req-from').value='';
+  document.getElementById('req-amount').value='';
+  renderRequests();
+}
+
+function handleReq(id, action) {
+  const reqs = getRequests();
+  const r    = reqs.find(x=>x.id===id);
+  if (!r) return;
+  if (action==='accepted') {
+    // trigger a transfer from currentUser (the toUser, i.e. the one who received the request) to the fromUser
+    document.getElementById('send-to').value     = r.fromUserId;
+    document.getElementById('send-amount').value = r.amount;
+    // process
+    const amount  = r.amount;
+    const sender  = getUsers().find(u=>u.studentId===currentUser.studentId);
+    const receiver= getUsers().find(u=>u.studentId===r.fromUserId);
+    const fee     = calcFee(amount);
+    const total   = amount+fee;
+    if (sender.balance<total) {
+      r.status='declined'; saveRequests(reqs);
+      return alert(`Insufficient balance to fulfill this request. You need ${fmt(total)}.`);
+    }
+    const users = getUsers();
+    users.find(u=>u.studentId===sender.studentId).balance   = +(sender.balance-total).toFixed(2);
+    users.find(u=>u.studentId===receiver.studentId).balance = +(receiver.balance+amount).toFixed(2);
+    saveUsers(users);
+    const tx = { id:'TX'+Date.now(), senderId:sender.studentId, senderName:sender.name,
+      receiverId:receiver.studentId, receiverName:receiver.name, amount, fee, total, status:'SUCCESS', ts:timestamp() };
+    const txs=getTxs(); txs.push(tx); saveTxs(txs);
+    addLog({ type:'TRANSFER', user:sender.name, userId:sender.studentId, status:'SUCCESS',
+      msg:`Fulfilled request: sent ${fmt(amount)} to ${receiver.name}` });
+    currentUser = getUsers().find(u=>u.studentId===currentUser.studentId);
+  }
+  r.status = action;
+  saveRequests(reqs);
+  renderRequests();
+}
+
+// ═══════════════════════════════════════════════════════
+//  ADMIN PAGE
+// ═══════════════════════════════════════════════════════
+function showAdminTab(tab) {
+  ['tx','users','logs','failed'].forEach(t=>{
+    document.getElementById('adm-tab-'+t).style.display = t===tab?'block':'none';
+  });
+  document.querySelectorAll('.admin-tab').forEach((b,i)=>{
+    b.classList.toggle('active', ['tx','users','logs','failed'][i]===tab);
+  });
+}
+
+function renderAdmin() {
+  const txs  = getTxs();
+  const users= getUsers().filter(u=>u.role==='student');
+  const logs = getLogs();
+  const succ = txs.filter(t=>t.status==='SUCCESS');
+  const fail = txs.filter(t=>t.status==='FAILED');
+  const fees = succ.reduce((a,t)=>a+t.fee,0);
+
+  document.getElementById('adm-fees').textContent    = fmt(fees);
+  document.getElementById('adm-txcount').textContent = succ.length;
+  document.getElementById('adm-users').textContent   = users.length;
+  document.getElementById('adm-failed').textContent  = fail.length;
+  document.getElementById('adm-tx-body').innerHTML = succ.length
+    ? [...succ].reverse().map((t,i)=>`<tr>
+        <td style="color:var(--muted);font-family:var(--mono)">#${succ.length-i}</td>
+        <td><strong>${t.senderName}</strong><br><span style="font-size:11px;color:var(--muted);font-family:var(--mono)">${t.senderId}</span></td>
+        <td><strong>${t.receiverName}</strong><br><span style="font-size:11px;color:var(--muted);font-family:var(--mono)">${t.receiverId}</span></td>
+        <td style="color:var(--success)">${fmt(t.amount)}</td>
+        <td style="color:var(--gold)">${fmt(t.fee)}</td>
+        <td>${fmt(t.total)}</td>
+        <td><span class="badge badge-success">Success</span></td>
+        <td style="font-family:var(--mono);font-size:12px;color:var(--muted)">${t.ts}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--muted)">No transactions yet.</td></tr>';
+
+  // Users table
+  document.getElementById('adm-users-body').innerHTML = getUsers().map(u=>`<tr>
+    <td><strong>${u.name}</strong></td>
+    <td style="font-family:var(--mono);font-size:13px">${u.email}</td>
+    <td><span class="badge badge-info">${u.studentId}</span></td>
+    <td><span class="badge ${u.role==='admin'?'badge-warn':'badge-info'}">${u.role}</span></td>
+    <td style="color:${u.role==='admin'?'var(--muted)':'var(--success)'};font-weight:700">
+      ${u.role==='admin'?'N/A':fmt(u.balance)}
+    </td>
+  </tr>`).join('');
+  const logColors = { LOGIN:'var(--accent2)', LOGOUT:'var(--muted)', SIGNUP:'var(--gold)', TRANSFER:'var(--success)', RECEIVED:'var(--accent)', FAILED:'var(--error)' };
+  document.getElementById('adm-logs-list').innerHTML = logs.length
+    ? logs.map(l=>`<div class="log-entry">
+        <div class="log-dot" style="background:${logColors[l.type]||'var(--muted)'}"></div>
+        <div class="log-time">${l.ts}</div>
+        <div class="log-text">${l.user} (${l.userId||'—'}) · <strong>${l.type}</strong> · ${l.status}${l.msg?' · '+l.msg:''}</div>
+      </div>`).join('')
+    : '<div class="empty"><div class="empty-icon">📋</div>No logs yet.</div>';
+  document.getElementById('adm-failed-body').innerHTML = fail.length
+    ? [...fail].reverse().map(t=>`<tr>
+        <td><strong>${t.senderName}</strong><br><span style="font-size:11px;color:var(--muted);font-family:var(--mono)">${t.senderId}</span></td>
+        <td style="font-family:var(--mono);font-size:13px">${t.receiverId}</td>
+        <td style="color:var(--warn)">${fmt(t.amount)}</td>
+        <td style="color:var(--error)">${t.reason||'Unknown'}</td>
+        <td style="font-family:var(--mono);font-size:12px;color:var(--muted)">${t.ts}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--muted)">No failed transactions.</td></tr>';
+}
+
+</script>
+</body>
+</html>
